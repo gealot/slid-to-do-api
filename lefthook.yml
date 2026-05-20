@@ -1,0 +1,6 @@
+pre-commit:
+  commands:
+    biome-check:
+      glob: '*.{ts,tsx,js}'
+      run: pnpm biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true

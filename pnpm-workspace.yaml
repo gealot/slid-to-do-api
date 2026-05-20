@@ -1,0 +1,11 @@
+allowBuilds:
+  '@biomejs/biome': true
+  '@nestjs/core': true
+  '@scarf/scarf': true
+  '@swc/core': true
+  argon2: true
+  esbuild: true
+  lefthook: true
+minimumReleaseAgeExclude:
+  - esbuild@0.24.3
+  - fastify@5.8.5

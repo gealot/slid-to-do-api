@@ -1,0 +1,62 @@
+# 의존성
+node_modules/
+.pnp
+.pnp.js
+
+# 빌드 결과물
+dist/
+build/
+*.tsbuildinfo
+
+# 환경변수 (절대 커밋 금지)
+.env
+.env.local
+.env.*.local
+
+# 로그
+*.log
+logs/
+
+# 에디터
+.DS_Store
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 테스트 커버리지
+coverage/
+
+# 캐시
+.swc/
+.cache/
+.pnpm-store/
+
+# AI Tools & Agents
+.cursor/
+.claude/
+.antigravity/
+.gemini/
+.codex/
+.openai/
+.chatgpt/
+.copilot/
+.codeium/
+.supermaven/
+.continue/
+
+# Individual Tool History & Configs
+.aider*
+chat_history.json
+ai_prompts_cache/
+
+# AI Rules
+!CLAUDE.md
+!.cursorrules
+!.cursor/rules/
+!CURSOR.md
+!GEMINI.md
+!AGENTS.md
+!.coderules
