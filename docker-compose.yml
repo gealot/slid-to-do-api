@@ -1,0 +1,147 @@
+# =============================================================================
+# 로컬 개발 환경: NestJS 11 + PostgreSQL 18 + Floci
+# OrbStack + Docker Compose
+#
+# 실행: docker compose up -d
+# DB GUI 포함: docker compose --profile tools up -d
+# =============================================================================
+name: silksteel-api
+
+x-healthcheck-defaults: &hc
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+
+services:
+  # ── PostgreSQL 18 ───────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:18-alpine
+    container_name: silksteel-postgres
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    environment:
+      TZ: Asia/Seoul
+      POSTGRES_USER: ${POSTGRES_USER:-silksteel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silksteel_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-silksteel_dev}
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8 --locale=C'
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - wal_level=logical
+      - -c
+      - log_min_duration_statement=100
+      - -c
+      - timezone=Asia/Seoul
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-silksteel} -d ${POSTGRES_DB:-silksteel_dev}']
+      <<: *hc
+    networks:
+      - silksteel-net
+
+  # ── Floci (AWS Emulator) ─────────────────────────────────────────────────
+  floci:
+    image: floci/floci:latest
+    container_name: silksteel-floci
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+      FLOCI_HOSTNAME: floci
+      FLOCI_STORAGE_MODE: ${FLOCI_STORAGE_MODE:-hybrid}
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+      FLOCI_SERVICES_DOCKER_NETWORK: silksteel-api_silksteel-net
+      AWS_DEFAULT_REGION: ${AWS_REGION:-ap-northeast-2}
+    ports:
+      - '${FLOCI_PORT:-4566}:4566'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci_data:/app/data
+      - ./docker/floci/init:/etc/localstack/init/ready.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -sf http://localhost:4566/_floci/health || exit 1']
+      <<: *hc
+    networks:
+      - silksteel-net
+
+  # ── NestJS 11 (Fastify) ──────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        NODE_VERSION: '24'
+    container_name: silksteel-api
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+      CI: 'true'
+      NODE_ENV: development
+      PORT: 8000
+      # PostgreSQL
+      DATABASE_URL: postgresql://${POSTGRES_USER:-silksteel}:${POSTGRES_PASSWORD:-silksteel_secret}@postgres:5432/${POSTGRES_DB:-silksteel_dev}
+      DATABASE_MAX_CONNECTIONS: 10
+      # AWS → Floci
+      AWS_ENDPOINT_URL: http://floci:4566
+      AWS_REGION: ${AWS_REGION:-ap-northeast-2}
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      # S3 버킷
+      AWS_S3_UPLOADS_BUCKET: silksteel-uploads
+      AWS_S3_STATIC_BUCKET: silksteel-static
+      # SQS (Floci 컨테이너 내부 URL)
+      AWS_SQS_EMAIL_QUEUE_URL: http://floci:4566/000000000000/silksteel-email-queue
+      AWS_SQS_NOTIFICATIONS_QUEUE_URL: http://floci:4566/000000000000/silksteel-notifications.fifo
+      # 앱
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports:
+      - '${API_PORT:-8000}:8000'
+      - '${DEBUG_PORT:-9229}:9229' # VSCode 원격 디버거
+    volumes:
+      - .:/app
+      - /app/node_modules # 호스트와 분리 (OrbStack 성능 최적화)
+    depends_on:
+      postgres: { condition: service_healthy }
+      floci: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:8000/api/v1/health || exit 1']
+      <<: *hc
+      start_period: 60s
+    networks:
+      - silksteel-net
+
+  # ── Adminer (선택) ─────────────────────────────────────────────────────────
+  adminer:
+    image: adminer:latest
+    container_name: silksteel-adminer
+    profiles: [tools]
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: pepa-linha-dark
+    ports:
+      - '${ADMINER_PORT:-8080}:8080'
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks:
+      - silksteel-net
+
+volumes:
+  postgres_data: { name: silksteel-postgres-data }
+  floci_data: { name: silksteel-floci-data }
+
+networks:
+  silksteel-net:
+    name: silksteel-api_silksteel-net
+    driver: bridge

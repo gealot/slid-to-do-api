@@ -1,0 +1,23 @@
+# =============================================================================
+# NestJS 개발 전용 Dockerfile (Node.js 24 + pnpm)
+# hot-reload + 원격 디버거
+# =============================================================================
+ARG NODE_VERSION=24
+FROM node:${NODE_VERSION}-alpine
+
+RUN apk add --no-cache curl wget bash git
+
+# corepack으로 pnpm 설치 (Node 24 내장)
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /app
+
+# 의존성 레이어 캐시 (소스 변경 시 재설치 방지)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# CI=true LEFTHOOK=0: git 없는 컨테이너에서 lefthook postinstall 건너뜀
+RUN CI=true LEFTHOOK=0 pnpm install --frozen-lockfile
+
+EXPOSE 8000 9229
+
+# --debug 플래그: VSCode attach 디버거 활성화
+CMD ["pnpm", "start:debug"]
