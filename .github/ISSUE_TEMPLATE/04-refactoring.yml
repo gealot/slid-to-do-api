@@ -1,0 +1,76 @@
+name: ♻️ 리팩토링 / 기술 부채
+description: 코드 품질 개선, 기술 부채 해소, 의존성 업데이트를 제안해주세요.
+title: "[Refactor] "
+labels: ["refactor"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 리팩토링 요약
+      description: 무엇을 왜 개선해야 하는지 한 줄로 설명해주세요.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: problem-type
+    attributes:
+      label: 문제 유형 (해당하는 항목 모두 선택)
+      options:
+        - label: 중복 코드 (DRY 위반)
+        - label: 단일 책임 원칙(SRP) 위반 — 과도한 역할
+        - label: 레거시 패턴 / 구버전 API 사용
+        - label: 타입 안전성 결여 (any, 불명확한 타입)
+        - label: 테스트 커버리지 부족
+        - label: 의존성 버전 outdated
+        - label: 설정 / 환경 구성 개선
+    validations:
+      required: true
+
+  - type: textarea
+    id: as-is
+    attributes:
+      label: 현재 문제점 (As-Is)
+      description: 현재 코드/구조의 어떤 부분이 문제인가요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: to-be
+    attributes:
+      label: 목표 상태 (To-Be)
+      description: 리팩토링 후 기대하는 코드/구조의 모습을 설명해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: before-after
+    attributes:
+      label: Before / After 스케치
+      description: 변경 전후 코드 예시를 간략히 작성해주세요.
+      render: typescript
+
+  - type: dropdown
+    id: breaking-change
+    attributes:
+      label: Breaking Change 여부
+      options:
+        - "No"
+        - "Yes — 마이그레이션 가이드 필요"
+    validations:
+      required: true
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: 리스크 및 주의사항
+      description: 영향을 받을 수 있는 모듈, 주의해야 할 사이드이펙트를 명시해주세요.
+      placeholder: |
+        영향 파일/모듈: 
+        마이그레이션 필요 여부: 
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: 관련 ADR, 기술 블로그, 공식 문서
+

@@ -1,0 +1,76 @@
+name: 🐛 버그 리포트
+description: 재현 가능한 버그를 신고해주세요.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 버그 요약
+      description: 무슨 문제가 발생했는지 한 줄로 설명해주세요.
+      placeholder: "예: 로그인 후 대시보드로 리다이렉트되지 않습니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      description: 반드시 재현 가능한 순서로 작성해주세요.
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 예상 결과
+      placeholder: "예: 로그인 성공 후 /dashboard로 이동해야 합니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 결과
+      placeholder: "예: /login 페이지에 머물며 아무 반응이 없습니다."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위
+      options:
+        - 🔴 Critical — 서비스 불가 / 데이터 손실
+        - 🟠 High — 핵심 기능 장애
+        - 🟡 Medium — 일부 기능 비정상
+        - 🟢 Low — 사소한 UI/UX 문제
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 환경 정보
+      description: "OS, 브라우저, Node.js 버전, 배포 환경을 함께 작성해주세요."
+      placeholder: "예: macOS 14 / Chrome 124 / Node.js 20.x / local"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 에러 로그 / 스크린샷
+      description: 에러 스택 트레이스나 콘솔 로그를 붙여넣어 주세요. 스크린샷은 이미지로 첨부해주세요.
+      render: shell
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: 관련 이슈, 문서, 스택오버플로우 링크
+

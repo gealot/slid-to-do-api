@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 기술 토론 / 질문
+    url: https://github.com/gealot/slid-to-do-api/discussions
+    about: 버그나 기능 요청이 아닌 일반적인 질문은 Discussions를 이용해주세요.
