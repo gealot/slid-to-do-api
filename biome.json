@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!dist/**", "!node_modules/**", "!coverage/**", "!*.d.ts", "!migrations/**"]
+    "includes": ["**", "!dist", "!node_modules", "!coverage", "!*.d.ts", "!migrations"]
   },
   "formatter": {
     "enabled": true,
@@ -15,59 +15,6 @@
     "indentWidth": 2,
     "lineWidth": 100
   },
-  "overrides": [
-    {
-      "includes": ["src/**/*.controller.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": "off"
-          }
-        }
-      },
-      "linter": {
-        "rules": {
-          "style": {
-            "useImportType": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/common/filters/**/*.ts", "src/modules/aws/**/*.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": "off"
-          }
-        }
-      },
-      "linter": {
-        "rules": {
-          "style": {
-            "useImportType": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/**/*.service.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": "off"
-          }
-        }
-      },
-      "linter": {
-        "rules": {
-          "style": {
-            "useImportType": "off"
-          }
-        }
-      }
-    }
-  ],
   "assist": {
     "enabled": true,
     "actions": {
@@ -100,5 +47,27 @@
       "trailingCommas": "all",
       "semicolons": "always"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/**/*.controller.ts",
+        "src/**/*.service.ts",
+        "src/**/*.module.ts",
+        "src/**/*.guard.ts",
+        "src/**/*.interceptor.ts",
+        "src/**/*.pipe.ts",
+        "src/**/*.middleware.ts",
+        "src/common/filters/**/*.ts",
+        "src/modules/aws/**/*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    }
+  ]
 }

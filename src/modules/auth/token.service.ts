@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SignJWT, importPKCS8 } from 'jose';
+import { importPKCS8, SignJWT } from 'jose';
 
 import { nowDate } from '@/common/utils';
 import type { AuthConfig } from '@/config/auth.config';
