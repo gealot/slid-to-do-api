@@ -54,6 +54,7 @@ ai_prompts_cache/
 
 # AI Rules
 !CLAUDE.md
+!.claude/rules/
 !.cursorrules
 !.cursor/rules/
 !CURSOR.md
