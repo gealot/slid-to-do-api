@@ -17,6 +17,9 @@ const envSchema = z
     PORT: z.coerce.number().int().positive().default(8000),
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     PROBLEM_DETAILS_TYPE_BASE_URL: z.string().url().default(DEFAULT_PROBLEM_DETAILS_TYPE_BASE_URL),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    /** 쉼표 구분 pathname. 200 success access log 생략 (미설정 시 health probe 기본값) */
+    LOG_SKIP_ACCESS_LOG_PATHS: z.string().optional(),
 
     // ── Database ──────────────────────────────────────────────────────────────
     DATABASE_URL: z.string().url().startsWith('postgresql://'),
