@@ -1,0 +1,78 @@
+name: ⚡ 성능 개선
+description: 로딩 시간, 쿼리 성능, 번들 사이즈 등 성능 관련 이슈를 제보해주세요.
+title: "[Perf] "
+labels: ["performance"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 성능 이슈 요약
+      description: 어디서, 어떤 성능 문제가 발생하는지 한 줄로 설명해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: current-metrics
+    attributes:
+      label: 현재 성능 메트릭 (As-Is)
+      description: 측정 도구와 결과를 함께 작성해주세요.
+      value: |
+        | 메트릭                    | 현재 값 | 측정 도구                  |
+        | ------------------------- | ------- | -------------------------- |
+        | LCP                       |         | Lighthouse / PageSpeed     |
+        | API 응답 시간             |         | DevTools / APM             |
+        | DB 쿼리 실행 시간         |         | EXPLAIN ANALYZE            |
+        | 번들 사이즈               |         | next build / bundle-analyzer |
+    validations:
+      required: true
+
+  - type: textarea
+    id: target-metrics
+    attributes:
+      label: 목표 성능 메트릭 (To-Be)
+      value: |
+        | 메트릭 | 목표 값 | 근거                      |
+        | ------ | ------- | ------------------------- |
+        |        |         | Core Web Vitals 기준 등   |
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: suspected-cause
+    attributes:
+      label: 의심 원인 (해당하는 항목 모두 선택)
+      options:
+        - label: N+1 쿼리
+        - label: 인덱스 누락
+        - label: 불필요한 리렌더링
+        - label: 번들 사이즈 과다 (미사용 패키지, tree-shaking 미적용)
+        - label: 이미지 최적화 미적용
+        - label: 캐싱 전략 부재
+        - label: 동기 처리로 인한 블로킹
+    validations:
+      required: true
+
+  - type: textarea
+    id: approach
+    attributes:
+      label: 개선 방향
+      description: 제안하는 해결 방법과 예상 효과를 작성해주세요.
+
+  - type: textarea
+    id: measurement
+    attributes:
+      label: 측정 방법
+      description: 개선 전/후를 어떻게 비교 측정할 건가요?
+      value: |
+        1. 기준 측정: 
+        2. 변경 적용: 
+        3. 재측정 및 비교: 
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: Profiling 결과 캡처, APM 링크, 관련 문서
+

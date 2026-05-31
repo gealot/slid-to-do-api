@@ -1,0 +1,56 @@
+name: 📝 문서 작업
+description: README, API 문서, 위키 등 문서 작성 및 수정을 요청해주세요.
+title: "[Docs] "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 문서 작업 요약
+      description: 어떤 문서를 왜 작성/수정해야 하는지 한 줄로 설명해주세요.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: doc-type
+    attributes:
+      label: 문서 유형
+      options:
+        - 📖 README 작성/수정
+        - 🔌 API 문서 (OpenAPI / Swagger)
+        - 🗂️ 코드 주석 (JSDoc / TSDoc)
+        - 📚 위키 / 온보딩 가이드
+        - 📜 CHANGELOG 업데이트
+        - 🔧 환경 설정 가이드 (.env, 인프라)
+        - 기타
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: target-audience
+    attributes:
+      label: 대상 독자
+      options:
+        - label: 신규 팀원 (온보딩)
+        - label: 외부 기여자 (오픈소스)
+        - label: API 사용자 (프론트엔드 / 외부 클라이언트)
+        - label: 운영/배포 담당자
+        - label: 나 자신 (미래의 나)
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 작성/수정이 필요한 이유
+      description: 현재 문서의 어떤 부분이 부족하거나, 왜 새 문서가 필요한가요?
+      placeholder: "예: 인증 방식이 JWT → better-auth로 변경되었는데 README가 구버전 기준으로 작성되어 있습니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: 기존 문서, 관련 PR/이슈, 참고 레퍼런스
+

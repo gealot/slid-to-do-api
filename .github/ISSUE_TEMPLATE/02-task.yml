@@ -1,0 +1,82 @@
+name: 🗂️ 작업 (Task)
+description: 이미 결정된 구현 작업을 추적합니다. 브랜치 생성의 기반이 됩니다.
+title: "[Task] "
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 작업 목표
+      description: 무엇을 구현/완료할 것인지 한 줄로 설명해주세요.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: work-type
+    attributes:
+      label: 작업 유형
+      options:
+        - ✨ 신규 기능 구현
+        - 🐛 버그 수정
+        - ♻️ 리팩토링
+        - ⚡ 성능 개선
+        - 🔧 설정 / 인프라
+        - 📝 문서 작업
+    validations:
+      required: true
+
+  - type: input
+    id: related-issue
+    attributes:
+      label: 관련 이슈
+      description: Feature Request나 Bug와 연결 시 이슈 번호를 입력해주세요.
+      placeholder: "#이슈번호"
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 작업 범위
+      description: 이 이슈에서 다룰 내용과 다루지 않을 내용을 명확히 구분해주세요.
+      value: |
+        **In Scope (할 것):**
+        - 
+
+        **Out of Scope (안 할 것):**
+        - 
+    validations:
+      required: true
+
+  - type: textarea
+    id: approach
+    attributes:
+      label: 기술 접근 방법
+      description: 어떻게 구현할지 간략히 작성해주세요. 설계 결정이 필요한 경우 여기서 정리합니다.
+
+  - type: textarea
+    id: dod
+    attributes:
+      label: 완료 기준 (Definition of Done)
+      description: 이 이슈가 완료되었다고 볼 수 있는 조건을 체크리스트로 작성하세요.
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 테스트 통과 (`pnpm test`)
+        - [ ] PR 생성 및 머지 완료
+    validations:
+      required: true
+
+  - type: textarea
+    id: subtasks
+    attributes:
+      label: 서브태스크
+      description: 작업이 크다면 세부 단계로 나눠주세요. 각 항목이 하나의 커밋 단위가 될 수 있습니다.
+      value: |
+        - [ ] 
+        - [ ] 
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: 관련 ADR, 공식 문서, 이전 논의
+
