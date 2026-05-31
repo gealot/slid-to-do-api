@@ -2,11 +2,12 @@
 // DrizzleService: DB 인스턴스 래퍼
 // 트랜잭션, 헬스체크 등 공통 DB 로직 제공
 // =============================================================================
-import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
 import type { ExtractTablesWithRelations } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import type { PgTransaction } from 'drizzle-orm/pg-core';
 import type { PostgresJsDatabase, PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { DB } from './database.token';
 import type * as schema from './schema';
 
@@ -21,9 +22,11 @@ export type DrizzleTx = PgTransaction<
 
 @Injectable()
 export class DrizzleService implements OnModuleDestroy {
-  private readonly logger = new Logger(DrizzleService.name);
-
-  constructor(@Inject(DB) readonly db: DrizzleDB) {}
+  constructor(
+    @InjectPinoLogger(DrizzleService.name)
+    private readonly logger: PinoLogger,
+    @Inject(DB) readonly db: DrizzleDB,
+  ) {}
 
   // 헬스체크용 ping
   async ping(): Promise<boolean> {
@@ -40,8 +43,6 @@ export class DrizzleService implements OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    this.logger.log('⛓️💥 DB 연결 종료 중...');
-    // postgres.js는 pool을 자동으로 관리하므로 별도 종료 불필요
-    // 명시적 종료가 필요하면 sql.end() 호출
+    this.logger.info('DB connection closing');
   }
 }
