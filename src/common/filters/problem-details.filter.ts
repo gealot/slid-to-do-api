@@ -15,17 +15,16 @@ import {
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ZodSerializationException } from 'nestjs-zod';
-
-import {
-  CONFIG_SERVICE_TOKEN,
-  type InjectedConfigService,
-} from '@/common/nest-config-inject-token';
 import { HttpMessages } from '@/common/errors/messages/http.messages';
-import { problemDetailTitle, problemDetailTypeUri } from '@/common/swagger/problem-detail.shared';
 import {
   type FieldValidationError,
   parseValidationErrorLines,
 } from '@/common/errors/validation-errors';
+import {
+  CONFIG_SERVICE_TOKEN,
+  type InjectedConfigService,
+} from '@/common/nest-config-inject-token';
+import { problemDetailTitle, problemDetailTypeUri } from '@/common/swagger/problem-detail.shared';
 import { nowIso } from '@/common/utils';
 import type { AppConfig } from '@/config/app.config';
 
