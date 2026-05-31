@@ -100,16 +100,16 @@ describe('OpenAPI 문서(zod/swagger)', () => {
     await app.close();
   });
 
-  it('User·ProblemDetail output 스키마가 components 에 등록된다', () => {
+  it('UserResponseDto·ProblemDetail output 스키마가 components 에 등록된다', () => {
     const schemas = document.components?.schemas;
-    expect(schemas?.User_Output ?? schemas?.User).toBeTruthy();
+    expect(schemas?.UserResponseDto_Output).toBeTruthy();
     expect(schemas?.ProblemDetail_Output ?? schemas?.ProblemDetail).toBeTruthy();
     expect(schemas?.HealthLiveness_Output ?? schemas?.HealthLiveness).toBeTruthy();
   });
 
-  it('User 스키마 Example에 문서화된 예시가 있다', () => {
+  it('UserResponseDto 스키마 Example에 문서화된 예시가 있다', () => {
     const schemas = document.components?.schemas ?? {};
-    const userOut = schemas.User_Output ?? schemas.User;
+    const userOut = schemas.UserResponseDto_Output;
     const example = examplesFromInlineSchema(userOut)?.[0] as Record<string, unknown> | undefined;
     expect(example?.email).toBe('test@example.com');
     expect(typeof example?.createdAt).toBe('string');

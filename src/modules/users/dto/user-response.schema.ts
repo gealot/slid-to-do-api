@@ -45,7 +45,9 @@ export const UserResponseSchema = z
     deletedAt: z.iso.datetime().nullable(),
   })
   .meta({
-    id: 'User',
+    // OpenAPI: `.meta({ id })`는 cleanupOpenApiDoc에서 스키마 이름을 바꾸는데,
+    // @ZodResponse({ type: [UserResponseDto] }) 배열 응답의 $ref는 Dto.Output 이름에 남아
+    // UserResponseDto_Output 미해결 오류가 난다. 고정 id 없이 DTO 기반 이름을 쓴다.
     examples: [USER_RESPONSE_OPENAPI_EXAMPLE],
   });
 
