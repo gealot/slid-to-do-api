@@ -10,7 +10,8 @@ import {
   type S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import {
   CONFIG_SERVICE_TOKEN,
@@ -21,11 +22,12 @@ import { S3_CLIENT } from './aws.token';
 
 @Injectable()
 export class S3Service {
-  private readonly logger = new Logger(S3Service.name);
   private readonly uploadsBucket: string;
   private readonly staticBucket: string;
 
   constructor(
+    @InjectPinoLogger(S3Service.name)
+    private readonly logger: PinoLogger,
     @Inject(S3_CLIENT) private readonly s3: S3Client,
     @Inject(CONFIG_SERVICE_TOKEN)
     configService: InjectedConfigService,
@@ -51,7 +53,7 @@ export class S3Service {
         ContentType: params.contentType,
       }),
     );
-    this.logger.debug(`S3 업로드 완료: s3://${bucket}/${params.key}`);
+    this.logger.debug({ bucket, key: params.key }, 'S3 upload completed');
     return `s3://${bucket}/${params.key}`;
   }
 

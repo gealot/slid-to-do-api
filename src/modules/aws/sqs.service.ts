@@ -8,15 +8,18 @@ import {
   SendMessageCommand,
   type SQSClient,
 } from '@aws-sdk/client-sqs';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { SQS_CLIENT } from './aws.token';
 
 @Injectable()
 export class SqsService {
-  private readonly logger = new Logger(SqsService.name);
-
-  constructor(@Inject(SQS_CLIENT) private readonly sqs: SQSClient) {}
+  constructor(
+    @InjectPinoLogger(SqsService.name)
+    private readonly logger: PinoLogger,
+    @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
+  ) {}
 
   // 메시지 발행
   async sendMessage<T extends object>(params: {
@@ -33,7 +36,10 @@ export class SqsService {
         ...(params.deduplicationId ? { MessageDeduplicationId: params.deduplicationId } : {}),
       }),
     );
-    this.logger.debug(`SQS 메시지 발행: ${result.MessageId}`);
+    this.logger.debug(
+      { messageId: result.MessageId, queueUrl: params.queueUrl },
+      'SQS message sent',
+    );
     return result.MessageId;
   }
 

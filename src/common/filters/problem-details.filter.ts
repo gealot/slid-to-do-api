@@ -3,6 +3,7 @@
 // https://www.rfc-editor.org/rfc/rfc9457
 // Content-Type: application/problem+json
 // =============================================================================
+
 import {
   type ArgumentsHost,
   Catch,
@@ -11,10 +12,8 @@ import {
   HttpStatus,
   Inject,
   Injectable,
-  Logger,
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ZodSerializationException } from 'nestjs-zod';
 import { HttpMessages } from '@/common/errors/messages/http.messages';
 import {
   type FieldValidationError,
@@ -42,7 +41,6 @@ interface ProblemDetail {
 @Injectable()
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
-  private readonly logger = new Logger(ProblemDetailsFilter.name);
   private readonly baseTypeUrl: string;
 
   constructor(
@@ -59,21 +57,6 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-
-    if (exception instanceof ZodSerializationException) {
-      const zodCause = exception.getZodError();
-      this.logger.error(
-        `[${request.method}] ${request.url} → ${status} (response serialization 실패)`,
-        zodCause instanceof Error ? (zodCause.stack ?? zodCause.message) : String(zodCause),
-      );
-    } else if (status >= 500) {
-      this.logger.error(
-        `[${request.method}] ${request.url} → ${status}`,
-        exception instanceof Error ? exception.stack : String(exception),
-      );
-    } else {
-      this.logger.warn(`[${request.method}] ${request.url} → ${status}`);
-    }
 
     const { detail, errors } = this.resolvePayload(exception);
     const traceId = (request.headers['x-trace-id'] as string | undefined) ?? request.traceId;
