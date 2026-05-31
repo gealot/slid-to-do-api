@@ -19,5 +19,9 @@ RUN CI=true LEFTHOOK=0 pnpm install --frozen-lockfile
 
 EXPOSE 8000 9229
 
+# docker run 단독 실행 및 orchestrator에서 health 상태 노출
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD wget -qO- http://localhost:8000/api/v1/health || exit 1
+
 # --debug 플래그: VSCode attach 디버거 활성화
 CMD ["pnpm", "start:debug"]
