@@ -18,7 +18,8 @@ const envSchema = z
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     PROBLEM_DETAILS_TYPE_BASE_URL: z.string().url().default(DEFAULT_PROBLEM_DETAILS_TYPE_BASE_URL),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-    /** 쉼표 구분 pathname. 200 success access log 생략 (미설정 시 health probe 기본값) */
+    /** 쉼표 구분 probe pathname (미설정 시 health 기본값). LOG_SKIP_ACCESS_LOG_PATHS는 하위 호환 alias */
+    LOG_PROBE_PATHS: z.string().optional(),
     LOG_SKIP_ACCESS_LOG_PATHS: z.string().optional(),
 
     // ── Database ──────────────────────────────────────────────────────────────

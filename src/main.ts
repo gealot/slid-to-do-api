@@ -14,7 +14,6 @@ import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { AppModule } from '@/app.module';
 import { ProblemDetailsFilter } from '@/common/filters/problem-details.filter';
 import { RateLimitHeaderInterceptor } from '@/common/interceptors/rate-limit-header.interceptor';
-import { TraceContextInterceptor } from '@/common/interceptors/trace-context.interceptor';
 import { AppZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
 import type { AppConfig } from '@/config/app.config';
 
@@ -54,8 +53,8 @@ async function bootstrap() {
   app.useGlobalPipes(new AppZodValidationPipe());
   app.useGlobalFilters(app.get(ProblemDetailsFilter));
 
-  // LoggingInterceptor는 APP_INTERCEPTOR(DI)로 등록 — PinoLogger 주입 필요
-  app.useGlobalInterceptors(new TraceContextInterceptor(), new RateLimitHeaderInterceptor());
+  // TraceContext·Logging 인터셉터는 APP_INTERCEPTOR(DI)로 등록
+  app.useGlobalInterceptors(new RateLimitHeaderInterceptor());
 
   // ─── Swagger (개발/스테이징만) ────────────────────────────────────────────
   if (appConfig.nodeEnv !== 'production') {

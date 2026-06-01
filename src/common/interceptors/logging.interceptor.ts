@@ -35,14 +35,14 @@ export class LoggingInterceptor implements NestInterceptor {
     let body: unknown;
     let error: unknown;
 
-    const { skipAccessLogPaths } = this.configService.getOrThrow<LoggerConfig>('logger');
+    const { probePaths } = this.configService.getOrThrow<LoggerConfig>('logger');
 
     // NestJS는 handler/exception filter 이후 reply.send()로 응답을 보냄.
     // statusCode·responseTime은 raw 'finish' 시점에만 정확함.
     res.raw.once('finish', () => {
       const statusCode = res.raw.statusCode ?? res.statusCode ?? null;
 
-      if (shouldSkipAccessLog(url, statusCode, error, skipAccessLogPaths)) {
+      if (shouldSkipAccessLog(url, statusCode, error, probePaths)) {
         return;
       }
 

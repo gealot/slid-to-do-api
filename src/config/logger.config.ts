@@ -8,25 +8,43 @@ import { RequestMethod } from '@nestjs/common';
 import { registerAs } from '@nestjs/config';
 import type { Params } from 'nestjs-pino';
 
-const DEFAULT_SKIP_ACCESS_LOG_PATHS = ['/api/v1/health', '/api/v1/health/ready'] as const;
+const DEFAULT_PROBE_PATHS = ['/api/v1/health', '/api/v1/health/ready'] as const;
+
+/** probe 요청용 고정 trace-id (W3C 128bit hex). 새 ID를 소비하지 않음 */
+export const PROBE_TRACE_ID = '00000000000000000000000000000000';
 
 export interface LoggerConfig {
   level: string;
-  /** 200 success 시 access log 생략 대상 pathname (쿼리 제외, exact match) */
-  skipAccessLogPaths: readonly string[];
+  /**
+   * probe pathname (쿼리 제외, exact match).
+   * - 200 success access log 생략
+   * - genReqId 고정 trace-id
+   * - trace 응답 헤더 미주입
+   */
+  probePaths: readonly string[];
 }
 
 export const loggerConfig = registerAs(
   'logger',
   (): LoggerConfig => ({
     level: process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug'),
-    skipAccessLogPaths: parseSkipAccessLogPaths(process.env.LOG_SKIP_ACCESS_LOG_PATHS),
+    probePaths: parseProbePaths(
+      process.env.LOG_PROBE_PATHS ?? process.env.LOG_SKIP_ACCESS_LOG_PATHS,
+    ),
   }),
 );
 
-function parseSkipAccessLogPaths(raw: string | undefined): readonly string[] {
+export function pathnameFromUrl(url: string): string {
+  return url.split('?')[0] ?? url;
+}
+
+export function isProbePath(pathname: string, probePaths: readonly string[]): boolean {
+  return probePaths.includes(pathname);
+}
+
+function parseProbePaths(raw: string | undefined): readonly string[] {
   if (raw === undefined || raw.trim() === '') {
-    return DEFAULT_SKIP_ACCESS_LOG_PATHS;
+    return DEFAULT_PROBE_PATHS;
   }
 
   return raw
@@ -40,14 +58,13 @@ export function shouldSkipAccessLog(
   url: string,
   statusCode: number | null,
   error: unknown,
-  skipPaths: readonly string[],
+  probePaths: readonly string[],
 ): boolean {
   if (error !== undefined || statusCode !== 200) {
     return false;
   }
 
-  const pathname = url.split('?')[0] ?? url;
-  return skipPaths.includes(pathname);
+  return isProbePath(pathnameFromUrl(url), probePaths);
 }
 
 /**
@@ -66,8 +83,22 @@ function resolveTraceId(req: IncomingMessage): string {
   return randomBytes(16).toString('hex');
 }
 
+function createGenReqId(probePaths: readonly string[]) {
+  return (req: IncomingMessage): string => {
+    const pathname = pathnameFromUrl(req.url ?? '');
+    if (isProbePath(pathname, probePaths)) {
+      return PROBE_TRACE_ID;
+    }
+    return resolveTraceId(req);
+  };
+}
+
 /** AppModule.LoggerModule.forRootAsync useFactory에서 호출 */
-export function buildPinoParams(level: string, nodeEnv: string): Params {
+export function buildPinoParams(
+  level: string,
+  nodeEnv: string,
+  probePaths: readonly string[],
+): Params {
   const isDev = nodeEnv !== 'production';
 
   return {
@@ -81,13 +112,16 @@ export function buildPinoParams(level: string, nodeEnv: string): Params {
       // LoggingInterceptor가 완료 시점 로깅을 담당하므로 중복 방지
       autoLogging: false,
 
-      // traceparent 파싱 → req.id = traceId (단일 출처)
-      genReqId: resolveTraceId,
+      // traceparent 파싱 → req.id = traceId (probe는 고정 ID)
+      genReqId: createGenReqId(probePaths),
 
-      // 모든 로그 라인에 traceId 자동 포함
-      customProps: (req) => ({
-        traceId: req.id,
-      }),
+      customProps: (req) => {
+        const pathname = pathnameFromUrl(req.url ?? '');
+        if (isProbePath(pathname, probePaths)) {
+          return {};
+        }
+        return { traceId: req.id };
+      },
 
       // 민감 정보 마스킹
       redact: {

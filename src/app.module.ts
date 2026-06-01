@@ -10,6 +10,7 @@ import { ZodSerializerInterceptor } from 'nestjs-zod';
 
 import { ProblemDetailsFilter } from '@/common/filters/problem-details.filter';
 import { LoggingInterceptor } from '@/common/interceptors/logging.interceptor';
+import { TraceContextInterceptor } from '@/common/interceptors/trace-context.interceptor';
 import type { AppConfig } from '@/config/app.config';
 import { appConfig } from '@/config/app.config';
 import { authConfig } from '@/config/auth.config';
@@ -39,9 +40,9 @@ import { UsersModule } from '@/modules/users/users.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        const { level } = configService.getOrThrow<LoggerConfig>('logger');
+        const { level, probePaths } = configService.getOrThrow<LoggerConfig>('logger');
         const { nodeEnv } = configService.getOrThrow<AppConfig>('app');
-        return buildPinoParams(level, nodeEnv);
+        return buildPinoParams(level, nodeEnv, probePaths);
       },
     }),
 
@@ -66,6 +67,7 @@ import { UsersModule } from '@/modules/users/users.module';
     // Rate limiting: ThrottlerModule.forRoot() 설정을 전역 적용
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: TraceContextInterceptor },
     // DI 의존성(PinoLogger)이 있으므로 APP_INTERCEPTOR로 등록
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
   ],
