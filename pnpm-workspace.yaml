@@ -9,3 +9,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - esbuild@0.24.3
   - fastify@5.8.5
+  - esbuild@0.28.1
+overrides:
+  esbuild: "^0.28.1"
